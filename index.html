@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0f172a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Обменник ГРН → USDT → РУБ</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --input-bg: #0b1120;
+    --border: #334155;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --accent: #38bdf8;
+    --green: #22c55e;
+    --green-bg: rgba(34, 197, 94, 0.14);
+    --red: #ef4444;
+    --red-bg: rgba(239, 68, 68, 0.14);
+    --yellow: #facc15;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body {
+    margin: 0;
+    padding: 16px 14px 40px;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    max-width: 520px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+  }
+  h1 {
+    font-size: 18px;
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: 0.2px;
+  }
+  .badge {
+    font-size: 11px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--accent);
+    padding: 4px 8px;
+    border-radius: 999px;
+  }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 14px;
+    margin-bottom: 14px;
+  }
+  .card-title {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    color: var(--muted);
+    margin: 0 0 10px;
+    font-weight: 600;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  label {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  input {
+    width: 100%;
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 11px 12px;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--yellow);
+    outline: none;
+    transition: border-color 0.15s;
+  }
+  input:focus {
+    border-color: var(--accent);
+  }
+  .profit-box {
+    border-radius: 14px;
+    padding: 14px;
+    background: var(--green-bg);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .profit-box.loss {
+    background: var(--red-bg);
+    border-color: rgba(239, 68, 68, 0.4);
+  }
+  .profit-label {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .profit-val {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--green);
+  }
+  .profit-box.loss .profit-val {
+    color: var(--red);
+  }
+  .res-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .res-item {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+  }
+  .res-name {
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 3px;
+  }
+  .res-num {
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .btn-row {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    margin-top: 12px;
+  }
+  button {
+    border: none;
+    border-radius: 11px;
+    padding: 12px 14px;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .btn-save {
+    background: var(--accent);
+    color: #0f172a;
+  }
+  .btn-clear {
+    background: var(--input-bg);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+  .hist-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .hist-total {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--green);
+  }
+  .hist-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .hist-item {
+    background: var(--input-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+  }
+  .hist-meta {
+    color: var(--muted);
+    font-size: 11px;
+    margin-top: 2px;
+  }
+  .del-btn {
+    background: transparent;
+    color: var(--red);
+    padding: 4px 8px;
+    font-size: 16px;
+  }
+  .empty {
+    text-align: center;
+    color: var(--muted);
+    font-size: 13px;
+    padding: 12px 0;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Обмен ГРН → USDT → РУБ</h1>
+  <span class="badge">Офлайн калькулятор</span>
+</header>
+
+<div class="card">
+  <div class="card-title">Ввод данных сделки</div>
+  <div class="grid-2">
+    <div class="field">
+      <label for="orderPrice">Цена ордера (ГРН)</label>
+      <input type="number" id="orderPrice" inputmode="decimal" step="0.01" value="46.50" placeholder="46.50">
+    </div>
+    <div class="field">
+      <label for="cashRate">Цена обналички (курс)</label>
+      <input type="number" id="cashRate" inputmode="decimal" step="0.001" value="1.7" placeholder="1.70">
+    </div>
+    <div class="field">
+      <label for="totalGrn">Общая сумма (ГРН)</label>
+      <input type="number" id="totalGrn" inputmode="decimal" step="1" value="20000" placeholder="20000">
+    </div>
+    <div class="field">
+      <label for="cityBuy">Цена скупки USDT (РУБ)</label>
+      <input type="number" id="cityBuy" inputmode="decimal" step="0.01" value="85.50" placeholder="85.50">
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Автоматический расчёт</div>
+
+  <div class="profit-box" id="profitBox">
+    <div>
+      <div class="profit-label">Общий доход рубля</div>
+      <div style="font-size:12px;color:var(--muted)" id="spreadSub">Зазор: +6.45 ₽ / USDT</div>
+    </div>
+    <div class="profit-val" id="totalProfit">+2 774.19 ₽</div>
+  </div>
+
+  <div class="res-grid">
+    <div class="res-item">
+      <div class="res-name">Общая сумма USDT</div>
+      <div class="res-num" id="totalUsdt">430.11 USDT</div>
+    </div>
+    <div class="res-item">
+      <div class="res-name">Отдаю рубля клиенту</div>
+      <div class="res-num" id="giveClient">34 000.00 ₽</div>
+    </div>
+    <div class="res-item">
+      <div class="res-name">Цена USDT по курсу N</div>
+      <div class="res-num" id="usdtCostN">79.05 ₽</div>
+    </div>
+    <div class="res-item">
+      <div class="res-name">Зазор с 1 USDT</div>
+      <div class="res-num" id="unitSpread">+6.45 ₽</div>
+    </div>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn-save" id="saveBtn">Сохранить сделку в журнал</button>
+    <button class="btn-clear" id="resetBtn">Сброс</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="hist-header">
+    <div class="card-title" style="margin:0">Журнал сделок</div>
+    <div class="hist-total" id="histTotal">Итого: 0.00 ₽</div>
+  </div>
+  <div class="hist-list" id="histList"></div>
+</div>
+
+<script>
+  const ids = ['orderPrice', 'cashRate', 'totalGrn', 'cityBuy'];
+  const inputs = {};
+  ids.forEach(id => inputs[id] = document.getElementById(id));
+
+  const fmt = (n, d = 2) => n.toLocaleString('ru-RU', { minimumFractionDigits: d, maximumFractionDigits: d });
+
+  function calc() {
+    const order = parseFloat(inputs.orderPrice.value) || 0;
+    const rate = parseFloat(inputs.cashRate.value) || 0;
+    const grn = parseFloat(inputs.totalGrn.value) || 0;
+    const buy = parseFloat(inputs.cityBuy.value) || 0;
+
+    const usdt = order > 0 ? grn / order : 0;
+    const giveRub = grn * rate;
+    const costN = order * rate;
+    const spread = (buy > 0 && costN > 0) ? (buy - costN) : 0;
+    const profit = spread * usdt;
+
+    document.getElementById('totalUsdt').textContent = fmt(usdt, 2) + ' USDT';
+    document.getElementById('giveClient').textContent = fmt(giveRub, 2) + ' ₽';
+    document.getElementById('usdtCostN').textContent = fmt(costN, 2) + ' ₽';
+
+    const sign = spread >= 0 ? '+' : '';
+    document.getElementById('unitSpread').textContent = sign + fmt(spread, 2) + ' ₽';
+    document.getElementById('spreadSub').textContent = 'Зазор: ' + sign + fmt(spread, 2) + ' ₽ / USDT';
+    document.getElementById('totalProfit').textContent = (profit >= 0 ? '+' : '') + fmt(profit, 2) + ' ₽';
+
+    const box = document.getElementById('profitBox');
+    if (profit < 0) box.classList.add('loss');
+    else box.classList.remove('loss');
+
+    return { order, rate, grn, buy, usdt, giveRub, costN, spread, profit };
+  }
+
+  ids.forEach(id => inputs[id].addEventListener('input', calc));
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    inputs.totalGrn.value = '';
+    calc();
+  });
+
+  function loadHistory() {
+    return JSON.parse(localStorage.getItem('obmen_history_v1') || '[]');
+  }
+
+  function renderHistory() {
+    const list = loadHistory();
+    const container = document.getElementById('histList');
+    const totalEl = document.getElementById('histTotal');
+
+    const totalSum = list.reduce((acc, item) => acc + item.profit, 0);
+    totalEl.textContent = 'Итого: ' + (totalSum >= 0 ? '+' : '') + fmt(totalSum, 2) + ' ₽';
+
+    if (!list.length) {
+      container.innerHTML = '<div class="empty">Пока нет сохранённых сделок</div>';
+      return;
+    }
+
+    container.innerHTML = list.map((item, idx) => `
+      <div class="hist-item">
+        <div>
+          <div><strong>${fmt(item.grn, 0)} ₴</strong> → <strong>${fmt(item.giveRub, 0)} ₽</strong> (${fmt(item.usdt, 2)} USDT)</div>
+          <div class="hist-meta">${item.time} • Ордер ${item.order} | Курс ${item.rate} | Скупка ${item.buy}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          <span style="font-weight:700;color:${item.profit >= 0 ? 'var(--green)' : 'var(--red)'}">
+            ${item.profit >= 0 ? '+' : ''}${fmt(item.profit, 0)} ₽
+          </span>
+          <button class="del-btn" onclick="delItem(${idx})" title="Удалить">✕</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  window.delItem = function(idx) {
+    const list = loadHistory();
+    list.splice(idx, 1);
+    localStorage.setItem('obmen_history_v1', JSON.stringify(list));
+    renderHistory();
+  };
+
+  document.getElementById('saveBtn').addEventListener('click', () => {
+    const d = calc();
+    if (d.grn <= 0 || d.order <= 0) return;
+    const now = new Date();
+    const time = now.toLocaleDateString('ru-RU', { day: '2-digit', month: '2-digit' }) + ' ' +
+                 now.toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    const list = loadHistory();
+    list.unshift({ ...d, time });
+    localStorage.setItem('obmen_history_v1', JSON.stringify(list));
+    renderHistory();
+  });
+
+  calc();
+  renderHistory();
+</script>
+</body>
+</html>
